@@ -23,7 +23,7 @@ use lldap_opaque_handler::OpaqueHandler;
 use sha2::Sha512;
 use std::collections::HashSet;
 use std::path::PathBuf;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 use tracing::{info, warn};
 
 async fn index<Backend>(data: web::Data<AppState<Backend>>) -> actix_web::Result<impl Responder> {
@@ -146,9 +146,10 @@ async fn verify_admin_access<Backend>(
     token: &str,
 ) -> Result<(), HttpResponse>
 where
-    Backend: BackendHandler + 'static,
+    Backend: TcpBackendHandler + BackendHandler + 'static,
 {
     let validation_result = auth_service::check_if_token_is_valid(data, token)
+        .await
         .map_err(|_| HttpResponse::Unauthorized().body("Invalid or expired JWT"))?;
     if !validation_result.is_admin() {
         return Err(HttpResponse::Forbidden()
@@ -166,7 +167,7 @@ async fn require_admin_from_request<Backend>(
     data: &web::Data<AppState<Backend>>,
 ) -> Result<(), HttpResponse>
 where
-    Backend: BackendHandler + 'static,
+    Backend: TcpBackendHandler + BackendHandler + 'static,
 {
     let bearer = BearerAuth::from_request(request, inner_payload)
         .await
@@ -373,7 +374,7 @@ fn http_config<Backend>(
     cfg: &mut web::ServiceConfig,
     backend_handler: Backend,
     jwt_secret: secstr::SecUtf8,
-    jwt_blacklist: HashSet<u64>,
+    jwt_blacklist: Arc<RwLock<HashSet<u64>>>,
     server_url: url::Url,
     assets_path: PathBuf,
     mail_options: MailOptions,
@@ -385,7 +386,7 @@ fn http_config<Backend>(
     cfg.app_data(web::Data::new(AppState::<Backend> {
         backend_handler: AccessControlledBackendHandler::new(backend_handler),
         jwt_key: hmac::Mac::new_from_slice(jwt_secret.unsecure().as_bytes()).unwrap(),
-        jwt_blacklist: RwLock::new(jwt_blacklist),
+        jwt_blacklist,
         server_url,
         assets_path: assets_path.clone(),
         mail_options,
@@ -436,7 +437,7 @@ fn http_config<Backend>(
 pub(crate) struct AppState<Backend> {
     pub backend_handler: AccessControlledBackendHandler<Backend>,
     pub jwt_key: Hmac<Sha512>,
-    pub jwt_blacklist: RwLock<HashSet<u64>>,
+    pub jwt_blacklist: Arc<RwLock<HashSet<u64>>>,
     pub server_url: url::Url,
     pub assets_path: PathBuf,
     pub mail_options: MailOptions,
@@ -476,10 +477,12 @@ where
     Backend: TcpBackendHandler + BackendHandler + LoginHandler + OpaqueHandler + Clone + 'static,
 {
     let jwt_secret = config.jwt_secret.clone().unwrap();
-    let jwt_blacklist = backend_handler
-        .get_jwt_blacklist()
-        .await
-        .context("while getting the jwt blacklist")?;
+    let jwt_blacklist = Arc::new(RwLock::new(
+        backend_handler
+            .get_jwt_blacklist()
+            .await
+            .context("while getting the jwt blacklist")?,
+    ));
     let server_url = config.http_url.0.clone();
     let assets_path = config.assets_path.clone();
     let mail_options = config.smtp_options.clone();

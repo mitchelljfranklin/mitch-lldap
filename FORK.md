@@ -2,9 +2,9 @@
 
 This fork tracks [lldap/lldap](https://github.com/lldap/lldap) on branch `main` and deploys from `mitch-lldap`. This document is the authoritative list of intentional divergences and the procedure for absorbing upstream updates. **Update it whenever a merge adds or retires a divergence.**
 
-- **Last merged upstream base:** `99c510a` (2026-10-23, fork release `v1.1.0`)
-- **Current fork release:** `v1.1.1` (2026-11-26, still on base `99c510a`)
-- **Pending upstream:** `3ba3bd4` — upstream `v0.6.4`, a security release with 35 commits (2026-12-04)
+- **Last merged upstream base:** `3ba3bd4` (2026-12-05, fork release `v1.2.0`)
+- **Current fork release:** `v1.2.0` (2026-12-05, upstream `v0.6.4`)
+- **Upstream status:** current at `3ba3bd4`; check for new commits before each release
 
 ## Branch model
 
@@ -57,6 +57,7 @@ Take upstream's structure and dependency changes, then preserve the fork content
 | `app/Cargo.toml` | Fork release version; keep `js-sys` and the web-sys features used by the auth recovery path |
 | `server/Cargo.toml` | Keep `actix-multipart` for branding/logo upload; take upstream version and dependency updates |
 | `CHANGELOG.md` | Fork-only changelog body; add upstream release summaries |
+| `screenshot.png` | Fork UI screenshot used by the GitHub README and release notes; never overwrite it with upstream's image |
 | `app/index.html`, `app/index_local.html` | Bootstrap 5.3 UI, branding hooks, relative asset URLs; take upstream structural fixes |
 | `app/static/style.css`, `app/static/libraries.txt`, `app/static/fonts/fonts.txt` | Fork UI and Bootstrap 5.3 assets |
 | `app/src/components/{app,banner,login,reset_password_step1,reset_password_step2,user_table,group_table,router,mod}.rs` | Branding, dark mode, bottom create buttons, UI refresh |
@@ -76,8 +77,6 @@ Everything not listed above is upstream-owned. Take upstream's side unless a bui
 
 | # | File | Divergence | Re-verify |
 | --- | --- | --- | --- |
-| H1 | `crates/ldap/src/handler.rs` | Failed LDAP bind clears the previous authorization (#1548) | **Retire after next sync:** upstream `b96e3e1` now fixes this |
-| H2 | `crates/ldap/src/core/utils.rs` | Lowercase DN parsing to avoid mixed-case panics (#1542) | **Retire after next sync:** upstream `37da27d` + `3cb9694` fix modify/add/delete and preserve group-name casing |
 | H3 | `crates/ldap/src/handler.rs` | Unsupported critical controls return `unavailableCriticalExtension`; unknown extended operations return `protocolError`; Abandon has no response (#1552, #1553, #1551) | `scripts/verify-fork.sh` + live LDAP regression |
 | H4 | `crates/ldap/src/search.rs` | Base-object searches on `ou=people` / `ou=groups` evaluate the request filter (#1554) | `scripts/verify-fork.sh` + live LDAP regression |
 | H5 | `server/src/ldap_server.rs` | Paged-results response control is only emitted when the request carried it (#1513) | Live LDAP regression |
@@ -97,11 +96,11 @@ Everything not listed above is upstream-owned. Take upstream's side unless a bui
 | F5 | `scripts/sync-upstream.sh`, `scripts/verify-fork.sh`, `.github/workflows/fork-invariants.yml`, `docs/upstream-issue-triage.md`, `FORK.md` | Fork sync process and invariant CI | `scripts/verify-fork.sh` |
 | F6 | `Cargo.toml`, `app/Cargo.toml`, `.github/README.md`, issue templates, docs/example URLs, `CHANGELOG.md` | Fork identity, release version, and documentation | `scripts/verify-fork.sh` |
 
-## Pending upstream: v0.6.4 security release
+## Last sync: v0.6.4 security release
 
-`upstream/main` is at `3ba3bd4` (`v0.6.4`, 2026-12-04), 35 commits ahead of the last merged base `99c510a`. This is a security release and should be prioritised.
+`3ba3bd4` (`v0.6.4`, 2026-12-04) was merged into `mitch-lldap` on 2026-12-05 and released as fork `v1.2.0`. It was 35 commits ahead of the previous base `99c510a`.
 
-A dry-run merge on 2026-12-05 produced conflicts in:
+Resolved conflicts:
 
 - `CHANGELOG.md`
 - `Cargo.lock`
@@ -109,32 +108,30 @@ A dry-run merge on 2026-12-05 produced conflicts in:
 - `crates/ldap/src/handler.rs`
 - `docs/faq.md`
 
-These auto-merged but must be inspected semantically:
+Semantic checks during the merge:
 
-- `crates/ldap/src/core/utils.rs` — upstream now normalises DNs while preserving group-name casing; remove H2's duplicate lowercasing if upstream covers every call site
-- `crates/ldap/src/search.rs` — upstream hidden-attribute filtering; keep H4's OU filter
-- `server/src/tcp_server.rs` — upstream configurable connection threads; keep F1 branding routes and H6 no-cache headers
-- `crates/sql-backend-handler/src/sql_tables.rs` — upstream primary-key changes; keep F1 branding table
-- `app/src/components/app.rs` — upstream UI changes; keep F3 bottom buttons
-- `server/src/auth_service.rs`, `crates/sql-backend-handler/src/sql_opaque_handler.rs`, `crates/auth/src/access_control.rs` — large upstream session/OPAQUE security rewrite; take upstream
+- `crates/ldap/src/core/utils.rs` — took upstream's case-preserving DN normalisation; H2 was retired
+- `crates/ldap/src/search.rs` — kept H4's OU filter alongside upstream's hidden-attribute filtering
+- `server/src/tcp_server.rs` — kept F1 branding routes and H6 no-cache headers alongside upstream's configurable connection threads
+- `crates/sql-backend-handler/src/sql_tables.rs` — kept F1's branding table alongside upstream's primary-key changes
+- `app/src/components/app.rs` — kept F3's bottom buttons alongside upstream's UI changes
+- `server/src/auth_service.rs`, `crates/sql-backend-handler/src/sql_opaque_handler.rs`, `crates/auth/src/access_control.rs` — took upstream's session/OPAQUE security rewrite
 
-### Retirement queue
+### Retired divergences
 
-Upstream v0.6.4 resolves several items that were in our backlog or fork patches. On the next sync:
-
-| Retire | Upstream commit(s) | Action |
+| Divergence | Upstream fix | Retired in |
 | --- | --- | --- |
-| #1548 failed bind state | `b96e3e1` | Drop H1 hunk and its test; keep upstream test |
-| #1542 mixed-case DNs | `37da27d`, `3cb9694` | Drop H2 parser lowercasing; keep upstream case-preserving fix |
-| #1534 hidden attributes | `b3fab85`, `ede76bf` | Remove from fork backlog; take upstream |
-| #1516 current group permissions | `f498827` | Remove from fork backlog; take upstream |
-| #1541 refresh-token revocation | `1fc4604`, `6582890` | Remove from fork backlog; take upstream |
-| #1517 OPAQUE registration replay | `6c64577`, `c31aa91`, `87b5197`, `a4a64fd`, `b8888b5` | Remove from fork backlog; take upstream |
-| Attribute-type conflicts (#1426/#1202) | `0af1350` + v0.6.4 breaking change | Take upstream; update docs |
-| OPAQUE thread blocking (#1337) | `a78846b` | Take upstream configurable worker threads |
-| Relative asset URLs | v0.6.4 | Keep upstream; retain only the fork Bootstrap 5.3 block |
+| #1548 failed bind state | `b96e3e1` | v1.2.0 |
+| #1542 mixed-case DNs | `37da27d`, `3cb9694` | v1.2.0 |
+| #1534 hidden attributes | `b3fab85`, `ede76bf` | v1.2.0 |
+| #1516 current group permissions | `f498827` | v1.2.0 |
+| #1541 refresh-token revocation | `1fc4604`, `6582890` | v1.2.0 |
+| #1517 OPAQUE registration replay | `6c64577`, `c31aa91`, `87b5197`, `a4a64fd`, `b8888b5` | v1.2.0 |
+| Attribute-type conflicts (#1426/#1202) | `0af1350` + v0.6.4 breaking change | v1.2.0 |
+| OPAQUE thread blocking (#1337) | `a78846b` | v1.2.0 |
+| Relative asset URLs | v0.6.4 | v1.2.0 |
 
-Upstream also adds GraphQL GET mutation rejection and tighter attribute write permissions. These are upstream security fixes, not fork divergences.
+Upstream also added GraphQL GET mutation rejection and tighter attribute write permissions. These are upstream security fixes, not fork divergences.
 
 ## Merge playbook
 
@@ -146,7 +143,7 @@ Upstream also adds GraphQL GET mutation rejection and tighter attribute write pe
    git diff --stat $(git merge-base mitch-lldap upstream/main)..upstream/main
    ```
 
-   Review this file's pending-upstream and retirement sections first.
+   Review this file's last-sync and retired-divergence sections first.
 
 2. **Create the sync branch**
 
@@ -158,9 +155,10 @@ Upstream also adds GraphQL GET mutation rejection and tighter attribute write pe
 
 3. **Resolve conflicts**
 
-   - **Retirement queue:** take upstream's side, then remove the duplicate fork hunk and its test.
+   - **Retired divergences:** take upstream's side, then remove the duplicate fork hunk and its test; record the retirement in the table above.
    - **Fork-only files:** keep the fork version.
    - **Fork-owned shared files:** take upstream, then re-apply the fork content from the tables above.
+   - **`screenshot.png`:** keep the fork image. If Git reports a conflict, use `git checkout --ours -- screenshot.png` and stage it.
    - **`app/Cargo.toml`:** keep the fork release version; take upstream dependency and web-sys feature changes.
    - **`CHANGELOG.md`:** keep the fork changelog; add a short summary of the upstream release.
    - **`Cargo.lock`:** take upstream's lockfile, then regenerate with `cargo check`; do not hand-edit conflict markers.
@@ -221,8 +219,8 @@ Upstream development is currently slow. If an upstream-first item remains unaddr
 
 | Upstream base | Merged on | Fork release | Notes |
 | --- | --- | --- | --- |
-| `3ba3bd4` | pending | — | Upstream v0.6.4 security release; 35 commits |
-| `99c510a` | 2026-10-23 | `v1.1.0` | Last merged base; `v1.1.1` stayed on this base |
+| `3ba3bd4` | 2026-12-05 | `v1.2.0` | Upstream v0.6.4 security release; 35 commits |
+| `99c510a` | 2026-10-23 | `v1.1.0` | Previous base; `v1.1.1` stayed on it |
 | `15a2422` | 2026-07-21 | `v1.0.0` | Initial fork base |
 
 ## Accepted practices

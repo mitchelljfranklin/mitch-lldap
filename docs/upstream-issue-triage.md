@@ -2,7 +2,7 @@
 
 Snapshot: **2026-11-26**. Source: `gh issue list --repo lldap/lldap --state open --limit 500` — **112 non-PR issues** (GitHub's 159 open items include pull requests). Fork baseline: `mitch-lldap` at `85cd8e8`, upstream `99c510a`.
 
-> **2026-12-05 update:** upstream `3ba3bd4` (v0.6.4) is a security release and has fixed or superseded #1534, #1548, #1542, #1516, #1541, #1517, attribute-type conflicts (#1426/#1202), and #1337. Treat those as retirement candidates for the next sync, not new fork work. See [`FORK.md`](../FORK.md).
+> **2026-12-05 update:** fork `v1.2.0` merged upstream `3ba3bd4` (v0.6.4). #1534, #1548, #1542, #1516, #1541, #1517, attribute-type conflicts (#1426/#1202), and #1337 are retired from the fork backlog. See [`FORK.md`](../FORK.md).
 
 This is a working backlog, not a promise. “Fork” means we can ship it without waiting for upstream; “Upstream first” means the change is large, architectural, or likely to conflict with upstream direction.
 
@@ -13,17 +13,17 @@ Legend: **S** < 1 day, **M** 1–3 days, **L** > 3 days. **Verified** means repr
 | Issue | Why it matters | Route | Effort | Status |
 | --- | --- | --- | --- | --- |
 | [#1479](https://github.com/lldap/lldap/issues/1479) — refresh web assets across frontend updates | We hit this in v1.1.0: a browser kept the old WASM and showed the old version. Add `Cache-Control: no-cache` for the loader/WASM or content-hash the asset URLs. | Fork + upstream | S | Verified: no cache headers |
-| [#1548](https://github.com/lldap/lldap/issues/1548) — failed LDAP bind keeps administrator authorization | A connection that was bound as admin stays admin after a failed bind. Clear `user_info` at the start of every bind. | Fork + upstream | S | Verified in `do_bind` |
-| [#1542](https://github.com/lldap/lldap/issues/1542) — LDAP modify panics on a mixed-case DN | The `assert!` in `parse_distinguished_name` turns a client request into a panic/DoS. | Fork + upstream | S | Verified |
+| [#1548](https://github.com/lldap/lldap/issues/1548) — failed LDAP bind keeps administrator authorization | A connection that was bound as admin stays admin after a failed bind. Clear `user_info` at the start of every bind. | Upstream | S | Retired in v1.2.0 (`b96e3e1`) |
+| [#1542](https://github.com/lldap/lldap/issues/1542) — LDAP modify panics on a mixed-case DN | The `assert!` in `parse_distinguished_name` turns a client request into a panic/DoS. | Upstream | S | Retired in v1.2.0 (`37da27d`, `3cb9694`) |
 | [#1554](https://github.com/lldap/lldap/issues/1554) — base-object search on `ou=people` / `ou=groups` ignores the filter | Clients probing a DN get a false “yes”. Evaluate the filter for the fixed OU entries. | Fork + upstream | S | Verified |
 | [#1553](https://github.com/lldap/lldap/issues/1553) — unknown extended operation returns `unwillingToPerform` | RFC 4511 requires `protocolError`. One-line result-code fix. | Fork + upstream | S | Verified |
 | [#1552](https://github.com/lldap/lldap/issues/1552) — unrecognised critical control is ignored | Unsupported critical controls must return `unavailableCriticalExtension`. | Fork + upstream | M | Verified: catch-all path |
 | [#1551](https://github.com/lldap/lldap/issues/1551) — Abandon request is answered with an ExtendedResponse | Breaks `ldap3` keep-alives; RFC says no response. Add an `AbandonRequest => None` arm. | Fork + upstream | S | Verified |
-| [#1534](https://github.com/lldap/lldap/issues/1534) — hidden custom user attributes exposed by LDAP Search and Compare | Security/privacy leak of `isVisible=false` attributes. GraphQL already hides them. | Fork + upstream | M | Repro |
+| [#1534](https://github.com/lldap/lldap/issues/1534) — hidden custom user attributes exposed by LDAP Search and Compare | Security/privacy leak of `isVisible=false` attributes. GraphQL already hides them. | Upstream | M | Retired in v1.2.0 (`b3fab85`, `ede76bf`) |
 | [#1549](https://github.com/lldap/lldap/issues/1549) — Web UI: reload on redirected or unexpected 401 | Stale UI after auth redirects. Small frontend reliability fix. | Fork | S | Repro |
 | [#1507](https://github.com/lldap/lldap/issues/1507) — Web UI password change produces an unverifiable OPAQUE registration | Maintainer suspects a cache issue and it may disappear after #1479. Retest after the asset fix before changing OPAQUE code. | Fork | S | Repro |
 | [#1513](https://github.com/lldap/lldap/issues/1513) — paged-results response control sent when not requested | Breaks at least one IP-phone phonebook client. Only emit the control when the request carried it. | Fork + upstream | S | Verified |
-| [#1202](https://github.com/lldap/lldap/issues/1202) — attributes with the same name can have different types | Data-integrity bug and an upstream `good first issue`. | Upstream first | S–M | Repro |
+| [#1202](https://github.com/lldap/lldap/issues/1202) — attributes with the same name can have different types | Data-integrity bug and an upstream `good first issue`. | Upstream | S–M | Retired in v1.2.0 (`0af1350`; #1426) |
 
 ## Session and auth security
 
@@ -31,9 +31,9 @@ These are related and likely need one design pass rather than four independent p
 
 | Issue | Why it matters | Route | Effort | Status |
 | --- | --- | --- | --- | --- |
-| [#1516](https://github.com/lldap/lldap/issues/1516) — JWT privileges not revoked after group or password changes | An old admin JWT remains admin after removal from `lldap_admin`. | Upstream first | M–L | Likely |
-| [#1541](https://github.com/lldap/lldap/issues/1541) — logout and password reset do not revoke other refresh tokens | A second/stolen refresh token can mint a new JWT after logout or recovery. | Upstream first | M | Likely |
-| [#1517](https://github.com/lldap/lldap/issues/1517) — OPAQUE registration-finish is reusable after logout/reset | A staged finish request can replace a password later. Needs expiry and one-time use. | Upstream first | M | Likely |
+| [#1516](https://github.com/lldap/lldap/issues/1516) — JWT privileges not revoked after group or password changes | An old admin JWT remains admin after removal from `lldap_admin`. | Upstream | M–L | Retired in v1.2.0 (`f498827`) |
+| [#1541](https://github.com/lldap/lldap/issues/1541) — logout and password reset do not revoke other refresh tokens | A second/stolen refresh token can mint a new JWT after logout or recovery. | Upstream | M | Retired in v1.2.0 (`1fc4604`, `6582890`) |
+| [#1517](https://github.com/lldap/lldap/issues/1517) — OPAQUE registration-finish is reusable after logout/reset | A staged finish request can replace a password later. Needs expiry and one-time use. | Upstream | M | Retired in v1.2.0 (OPAQUE rewrite) |
 | [#1026](https://github.com/lldap/lldap/issues/1026) — prevent timing attacks to detect valid emails | Password-reset timing leaks account existence; upstream added a 3-second pause. | Fork + upstream | S–M | Repro |
 | [#39](https://github.com/lldap/lldap/issues/39) — check passwords against Have I Been Pwned | Security feature; off by default. | Upstream first | M | Repro |
 | [#1526](https://github.com/lldap/lldap/issues/1526) — optional mTLS client-certificate verification on LDAPS | Defence in depth for LDAP clients such as Authelia. | Upstream first | M | Repro |
@@ -100,10 +100,8 @@ Low code risk, good for contributors, but not release blockers.
 
 ## Suggested sequence
 
-1. **v1.1.1 — low-risk correctness:** #1479, #1548, #1542, #1554, #1553, #1552, #1551, #1513, #1549.
-2. **v1.1.2 / v1.2 — security and auth:** #1534, #1516, #1541, #1517, #1202, then retest #1507.
-3. **v1.2 — fork polish:** #1544, #1455, #492, #19, #986.
+1. **Shipped in v1.1.1:** #1479, #1554, #1553, #1552, #1551, #1513, #1549.
+2. **Shipped in v1.2.0:** upstream v0.6.4 sync; retired #1534, #1548, #1542, #1516, #1541, #1517, #1202, #1337.
+3. **Next fork polish:** #1544, #1455, #492, #19, #986, then retest #1507.
 4. **Upstream-first:** #1463, #1476, #1532, #1467, #1133, #1129, #1308, #1329.
 5. **Only after upstream design:** #631, #783, #521, #599, #714, #301, #717, #1052, #67, #13.
-
-The first batch is deliberately small: it removes the stale-asset problem we just hit, closes three LDAP security/compliance bugs, and fixes a crash. That is a good v1.1.1 before touching session revocation.

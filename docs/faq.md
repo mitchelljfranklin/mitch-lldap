@@ -1,11 +1,13 @@
 # Frequently Asked Questions
 
 - [I can't login](#i-cant-log-in)
-- [Discord Integration (upstream)](#discord-integration)
+- [LLM usage](#llm-usage)
+- [Discord Integration](#discord-integration)
 - [Migrating from SQLite](#migrating-from-sqlite)
 - How does LLDAP compare [with OpenLDAP](#how-does-lldap-compare-with-openldap)? [With FreeIPA](#how-does-lldap-compare-with-freeipa)? [With Kanidm](#how-does-lldap-compare-with-kanidm)?
 - [Does LLDAP support vhosts?](#does-lldap-support-vhosts)
 - [Does LLDAP provide commercial support contracts?](#does-lldap-provide-commercial-support-contracts)
+- [Can I make a donation to fund development?](#can-i-make-a-donation-to-fund-development)
 - [Is LLDAP sustainable? Can we depend on it for our infrastructure?](#is-lldap-sustainable-can-we-depend-on-it-for-our-infrastructure)
 
 ## I can't log in!
@@ -28,7 +30,25 @@ set isn't working, try the following:
   for docker) has the rights to write to the `/data` folder. If in doubt, you
   can `chmod 777 /data` (or whatever the folder) to make it world-writeable.
 - Make sure you restart the server.
-- If it's still not working, open an issue on the [GitHub repository](https://github.com/mitchelljfranklin/mitch-lldap/issues).
+- If it's still not working, open an issue on the
+  [GitHub repository](https://github.com/mitchelljfranklin/mitch-lldap/issues).
+
+## LLM usage
+
+This project doesn't take a strong stance on LLMs; instead, PRs will be
+evaluated on their own merits: does it do what it intends to, in a simple,
+succinct, well-architected, tested, maintainable way? Is it too verbose
+(comments narrating the code)? Is it under- or over-documented? Is the PR
+description reasonable, but not too verbose?
+
+Every line of code that gets merged is read and understood by a maintainer.
+Large patches will not be merged as-is: split them into smaller, independent
+PRs.
+
+In addition, we expect people to write their own replies to comments on PRs: if
+we wanted to talk to a bot, we have our own. LLM usage for translation to
+English is accepted, as long as you wrote the initial message and request a
+close translation, not a verbose paraphrasing.
 
 ## Discord Integration
 
@@ -98,6 +118,12 @@ LLDAP is very lightweight (~15MiB RAM on startup) and it's therefore possible to
 LLDAP does not provide commercial support. It's provided as volunteer-developed free-software on a best-effort basis. If that's not ideal for you, you should probably consider using a professional all-in-one solution such as OpenLDAP, FreeIPA, or Kanidm.
 
 LLDAP is free-software (under a copyleft GPL 3.0 license) and anyone can provide consultancy and support contracts for the software. However, the LLDAP project currently does not endorse any 3rd party to provide such services in an official manner. This may be revised in the future if developers from the community step up and provide amazing services.
+
+## Can I make a donation to fund development?
+
+You can make a donation on [buymeacoffee.com/nitnelave](https://buymeacoffee.com/nitnelave) to personally support @nitnelave, the maintainer and main developer of the project.
+
+It's not a goal for them to raise enough money to be employed to work on LLDAP. As of July 2025, the donations (<100€/month) are not sufficient anyway to employ people to work on LLDAP, even part-time.
 
 ## Is LLDAP sustainable? Can we depend on it for our infrastructure?
 
