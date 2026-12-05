@@ -6,6 +6,60 @@ separately.
 
 ---
 
+## [1.2.0] — 2026-12-05
+
+Upstream base: `3ba3bd4` (lldap `v0.6.4`). This is a security release; upgrading
+is recommended.
+
+### Security
+- JWT and LDAP permissions now reflect current group membership. Password
+  changes and resets invalidate the affected user's sessions and pending reset
+  links.
+- LDAP search and compare no longer expose hidden custom attributes, hidden
+  built-in attribute values, or hidden subschema definitions to regular users.
+- GraphQL user updates treat hidden attributes as unknown to regular users and
+  prevent removal of non-editable attributes.
+- Failed LDAP binds clear any previous authorization on the connection, and
+  connections close on their next operation after the user's password changes.
+- LDAP Modify requests with mixed-case DNs no longer panic.
+- GraphQL mutations are rejected over HTTP GET.
+- OPAQUE registration-finish requests now require current authorization, expire
+  after the registration start, are bound to the initiating identity, and are
+  consumed on first use.
+- Refresh and password-reset tokens use the operating system's random number
+  generator.
+- Container builds no longer trust compromised certificate authorities.
+
+### Added
+- Configurable HTTP, LDAP, and LDAPS connection handler threads via
+  `advanced.connection_handler_threads`.
+- Upstream examples for Elasticsearch/Kibana, FreeRADIUS, Issuerd, and
+  LemonLDAP::NG.
+
+### Changed
+- **Breaking:** new user and group attributes with the same name must now have
+  the same type. Existing conflicts are unchanged, but new user or group
+  creation is blocked while a conflict exists.
+- HTTP and LDAP bind to `::` by default, supporting IPv6 and, where permitted,
+  IPv4.
+- LDAP equality filters on list attributes return `UnwillingToPerform`.
+- The fork retires its duplicate failed-bind and mixed-case-DN patches now that
+  upstream owns those fixes.
+
+### Fixed
+- LDAP user creation saves custom attributes and validates attribute types,
+  cardinality, and duplicate fields.
+- LDAP add and delete requests handle mixed-case DNs while preserving group-name
+  casing.
+- Unauthorized LDAP password modification requests no longer panic.
+- User IDs containing spaces work in web interface routes.
+- Prebuilt web assets use relative URLs, including under a subpath.
+- Database provisioning creates primary keys for memberships and metadata.
+- The fork keeps its stricter OU base-search filtering, LDAP control handling,
+  paged-results behaviour, no-cache UI headers, and proxy/401 recovery.
+
+---
+
 ## [1.1.1] — 2026-11-26
 
 ### Fixed

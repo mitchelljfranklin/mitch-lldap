@@ -33,6 +33,7 @@ required_files='
 .github/workflows/rust.yml
 AGENTS.md
 CHANGELOG.md
+screenshot.png
 schema.graphql
 Dockerfile
 app/index.html
