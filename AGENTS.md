@@ -20,7 +20,7 @@ sh scripts/sync-upstream.sh
 sh scripts/verify-fork.sh
 ```
 
-The sync script creates a backup branch and a `chore/sync-upstream-*` branch, merges `upstream/main`, and runs the invariant checks. See `docs/fork-upstream-sync.md` for the conflict policy, rollback steps, and release flow.
+The sync script creates a backup branch and a `chore/sync-upstream-*` branch, merges `upstream/main`, and runs the invariant checks. `FORK.md` is the authoritative divergence manifest and merge playbook; update it whenever a merge adds or retires a divergence.
 
 ## Commands
 
