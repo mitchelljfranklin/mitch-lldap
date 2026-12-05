@@ -48,7 +48,7 @@ else
   if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
     printf '\nMerge stopped on conflicts:\n' >&2
     git diff --name-only --diff-filter=U
-    printf '\nResolve them using docs/fork-upstream-sync.md, then run:\n' >&2
+    printf '\nResolve them using FORK.md, then run:\n' >&2
     printf '  git add <resolved-files>\n' >&2
     printf '  git commit\n' >&2
     printf '  sh scripts/verify-fork.sh\n' >&2
@@ -70,5 +70,9 @@ printf '  cargo fmt --all --check\n'
 printf '  cargo clippy --tests --all -- -D warnings\n'
 printf '  cargo build --workspace\n'
 printf '  cargo test --workspace\n'
+printf '  ./app/build.sh                       # frontend changes\n'
+printf '  ./export_schema.sh                   # GraphQL changes\n'
+printf '  update FORK.md history and retirement queue\n'
+printf '  update docs/upstream-issue-triage.md\n'
 printf '  git push -u origin %s\n' "$sync_branch"
 printf '  gh pr create --base %s --title "chore: sync upstream"\n' "$fork_branch"

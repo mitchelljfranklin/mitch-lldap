@@ -2,6 +2,8 @@
 
 Snapshot: **2026-11-26**. Source: `gh issue list --repo lldap/lldap --state open --limit 500` — **112 non-PR issues** (GitHub's 159 open items include pull requests). Fork baseline: `mitch-lldap` at `85cd8e8`, upstream `99c510a`.
 
+> **2026-12-05 update:** upstream `3ba3bd4` (v0.6.4) is a security release and has fixed or superseded #1534, #1548, #1542, #1516, #1541, #1517, attribute-type conflicts (#1426/#1202), and #1337. Treat those as retirement candidates for the next sync, not new fork work. See [`FORK.md`](../FORK.md).
+
 This is a working backlog, not a promise. “Fork” means we can ship it without waiting for upstream; “Upstream first” means the change is large, architectural, or likely to conflict with upstream direction.
 
 Legend: **S** < 1 day, **M** 1–3 days, **L** > 3 days. **Verified** means reproduced or confirmed in our tree; **Likely** means the upstream report matches our code; **Repro** means it needs a test before we patch.

@@ -46,13 +46,15 @@ server/tests/graphql.rs
 server/tests/integrations.rs
 server/tests/ldap.rs
 scripts/sync-upstream.sh
-docs/fork-upstream-sync.md
+FORK.md
 '
 
 for required_file in $required_files; do
   check_file "$required_file"
 done
 
+check_contains FORK.md "## Hardening divergences"
+check_contains FORK.md "## Merge playbook"
 check_contains .github/README.md "ghcr.io/mitchelljfranklin/mitch-lldap"
 check_contains .github/workflows/docker-build-fork.yml "mitch-lldap"
 check_contains .github/workflows/docker-build-fork.yml "linux/amd64,linux/arm64"
