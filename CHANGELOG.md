@@ -6,6 +6,20 @@ separately.
 
 ---
 
+## [1.2.1] — 2026-12-15
+
+### Changed
+- **Schema page layout**: the User schema and Group schema pages now use the same
+  panel styling, page headings, and create-attribute buttons as the Users and
+  Groups pages.
+
+### Fixed
+- **Windows Docker builds**: static asset list files are read with carriage returns
+  stripped, so local container builds from CRLF checkouts fetch Bootstrap and font
+  assets correctly.
+
+---
+
 ## [1.2.0] — 2026-12-05
 
 Upstream base: `3ba3bd4` (lldap `v0.6.4`). This is a security release; upgrading
