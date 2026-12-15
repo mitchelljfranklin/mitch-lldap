@@ -3,7 +3,7 @@
 This fork tracks [lldap/lldap](https://github.com/lldap/lldap) on branch `main` and deploys from `mitch-lldap`. This document is the authoritative list of intentional divergences and the procedure for absorbing upstream updates. **Update it whenever a merge adds or retires a divergence.**
 
 - **Last merged upstream base:** `3ba3bd4` (2026-12-05, fork release `v1.2.0`)
-- **Current fork release:** `v1.2.0` (2026-12-05, upstream `v0.6.4`)
+- **Current fork release:** `v1.2.1` (2026-12-15, upstream `v0.6.4`)
 - **Upstream status:** current at `3ba3bd4`; check for new commits before each release
 
 ## Branch model
@@ -219,7 +219,7 @@ Upstream development is currently slow. If an upstream-first item remains unaddr
 
 | Upstream base | Merged on | Fork release | Notes |
 | --- | --- | --- | --- |
-| `3ba3bd4` | 2026-12-05 | `v1.2.0` | Upstream v0.6.4 security release; 35 commits |
+| `3ba3bd4` | 2026-12-05 | `v1.2.0` | Upstream v0.6.4 security release; 35 commits; `v1.2.1` stayed on it |
 | `99c510a` | 2026-10-23 | `v1.1.0` | Previous base; `v1.1.1` stayed on it |
 | `15a2422` | 2026-07-21 | `v1.0.0` | Initial fork base |
 

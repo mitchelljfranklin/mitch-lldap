@@ -298,10 +298,42 @@ impl App {
                 }
             }
             AppRoute::ListUserSchema => html! {
-                <ListUserSchema />
+                <div>
+                  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+                    <h1 class="h3 mb-0">{"User schema"}</h1>
+                    <Link classes="btn btn-primary" to={AppRoute::CreateUserAttribute}>
+                      <i class="bi-plus-circle me-2"></i>
+                      {"Create an attribute"}
+                    </Link>
+                  </div>
+                  <ListUserSchema />
+                  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2 mt-3">
+                    <div></div>
+                    <Link classes="btn btn-primary" to={AppRoute::CreateUserAttribute}>
+                      <i class="bi-plus-circle me-2"></i>
+                      {"Create an attribute"}
+                    </Link>
+                  </div>
+                </div>
             },
             AppRoute::ListGroupSchema => html! {
-                <ListGroupSchema />
+                <div>
+                  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+                    <h1 class="h3 mb-0">{"Group schema"}</h1>
+                    <Link classes="btn btn-primary" to={AppRoute::CreateGroupAttribute}>
+                      <i class="bi-plus-circle me-2"></i>
+                      {"Create an attribute"}
+                    </Link>
+                  </div>
+                  <ListGroupSchema />
+                  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2 mt-3">
+                    <div></div>
+                    <Link classes="btn btn-primary" to={AppRoute::CreateGroupAttribute}>
+                      <i class="bi-plus-circle me-2"></i>
+                      {"Create an attribute"}
+                    </Link>
+                  </div>
+                </div>
             },
             AppRoute::GroupDetails { group_id } => html! {
                 <GroupDetails group_id={*group_id} is_admin={is_admin} />
