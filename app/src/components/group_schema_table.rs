@@ -2,7 +2,6 @@ use crate::{
     components::{
         delete_group_attribute::DeleteGroupAttribute,
         fragments::attribute_schema::render_attribute_name,
-        router::{AppRoute, Link},
     },
     infra::{
         attributes::group,
@@ -115,7 +114,7 @@ impl GroupSchemaTable {
         let hardcoded = ctx.props().hardcoded;
         let make_table = |attributes: &Vec<Attribute>| {
             html! {
-                <div class="table-responsive">
+                <div class={if hardcoded {"table-responsive"} else {"table-responsive mt-4"}}>
                     <h3>{if hardcoded {"Hardcoded"} else {"User-defined"}}{" attributes"}</h3>
                     <table class="table table-hover">
                         <thead>
@@ -187,13 +186,9 @@ impl GroupSchemaTable {
 #[function_component(ListGroupSchema)]
 pub fn list_group_schema() -> Html {
     html! {
-        <div>
+        <div class="app-panel">
             <GroupSchemaTable hardcoded={true} />
             <GroupSchemaTable hardcoded={false} />
-            <Link classes="btn btn-primary" to={AppRoute::CreateGroupAttribute}>
-                <i class="bi-plus-circle me-2"></i>
-                {"Create an attribute"}
-            </Link>
         </div>
     }
 }
